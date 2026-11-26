@@ -1,0 +1,13 @@
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 20px 14px;
+  }
+
+  .provisional-card {
+    padding: 28px 22px;
+  }
+
+  .provisional-actions .button {
+    width: 100%;
+  }
+}

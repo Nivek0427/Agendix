@@ -1,0 +1,60 @@
+
+flowchart TB
+    SPA["Aplicacion React"]:::external
+
+    subgraph API["API Backend Spring Boot - Monolito modular"]
+        SEC["SecurityFilterChain<br/>JWT, roles y negocio"]:::security
+
+        subgraph CTRL["Capa de controladores REST"]
+            AUTH["AuthController"]
+            CITAC["CitaController"]
+            ADMC["AdministracionController"]
+        end
+
+        subgraph SERV["Capa de servicios y reglas de negocio"]
+            AUTHS["AuthService"]
+            CITAS["CitaService"]
+            DISP["DisponibilidadService"]
+            RECOM["RecomendacionService"]
+            ADMIN["AdministracionService"]
+        end
+
+        subgraph REPO["Capa de persistencia"]
+            USERREPO["UsuarioRepository"]
+            CITAREPO["CitaRepository"]
+            HORREPO["HorarioRepository"]
+            OTROS["Repositorios de clientes, empleados y servicios"]
+        end
+    end
+
+    DB[("MySQL 8")]:::database
+
+    SPA -->|"HTTPS / JSON"| SEC
+    SEC --> AUTH
+    SEC --> CITAC
+    SEC --> ADMC
+
+    AUTH --> AUTHS
+    CITAC --> CITAS
+    CITAC --> DISP
+    CITAC --> RECOM
+    ADMC --> ADMIN
+
+    AUTHS --> USERREPO
+    CITAS --> DISP
+    CITAS --> CITAREPO
+    DISP --> CITAREPO
+    DISP --> HORREPO
+    DISP --> OTROS
+    RECOM --> DISP
+    ADMIN --> HORREPO
+    ADMIN --> OTROS
+
+    USERREPO --> DB
+    CITAREPO --> DB
+    HORREPO --> DB
+    OTROS --> DB
+
+    classDef external fill:#718096,color:#fff,stroke:#4A5568
+    classDef security fill:#9B2C2C,color:#fff,stroke:#742A2A
+    classDef database fill:#276749,color:#fff,stroke:#22543D

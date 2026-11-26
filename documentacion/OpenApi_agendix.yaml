@@ -1,0 +1,653 @@
+openapi: 3.0.3
+info:
+  title: API de Agendix
+  version: 1.0.0
+  description: |
+    Contrato propuesto para el sistema administrativo de citas Agendix.
+    Solo el personal autenticado de cada negocio puede gestionar citas.
+    Los ejemplos son ficticios y la API todavía no está implementada.
+servers:
+  - url: https://api.ejemplo-agendix.com
+    description: URL ilustrativa; no corresponde a un servidor operativo
+tags:
+  - name: Disponibilidad
+    description: Consulta de franjas horarias
+  - name: Citas
+    description: Registro y gestión de citas
+  - name: Horarios
+    description: Configuración de jornadas
+  - name: Bloqueos
+    description: Bloqueos de disponibilidad de empleados
+security:
+  - BearerAuth: []
+paths:
+  /api/v1/citas/disponibilidad:
+    get:
+      tags: [Disponibilidad]
+      summary: Consultar disponibilidad de un empleado
+      description: Devuelve franjas libres y ocupadas para una fecha y un servicio del negocio del usuario autenticado.
+      operationId: consultarDisponibilidad
+      parameters:
+        - name: servicioId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          example: 3
+        - name: empleadoId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          example: 7
+        - name: fecha
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+          example: '2026-11-18'
+      responses:
+        '200':
+          description: Disponibilidad consultada correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisponibilidadResponse'
+              example:
+                fecha: '2026-11-18'
+                servicioId: 3
+                empleadoId: 7
+                duracionMinutos: 30
+                franjas:
+                  - horaInicio: '10:00'
+                    horaFin: '10:30'
+                    estado: OCUPADA
+                  - horaInicio: '10:30'
+                    horaFin: '11:00'
+                    estado: DISPONIBLE
+                  - horaInicio: '11:00'
+                    horaFin: '11:30'
+                    estado: DISPONIBLE
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /api/v1/citas:
+    post:
+      tags: [Citas]
+      summary: Registrar una cita manualmente
+      description: |
+        El empleado o administrador registra la cita solicitada por teléfono,
+        WhatsApp o presencialmente. Debe verificarse la disponibilidad en una
+        transacción para impedir reservas simultáneas superpuestas.
+      operationId: crearCita
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearCitaRequest'
+            example:
+              servicioId: 3
+              empleadoId: 7
+              fechaHoraInicio: '2026-11-18T10:30:0-05:00'
+              cliente:
+                nombre: Laura Gómez
+                telefono: '3000000000'
+                email: laura@example.com
+      responses:
+        '201':
+          description: Cita creada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CitaResponse'
+              example:
+                id: 128
+                codigo: AGX-2026-00128
+                negocioId: 2
+                servicioId: 3
+                empleadoId: 7
+                cliente:
+                  nombre: Laura Gómez
+                  telefono: '3000000000'
+                  email: laura@example.com
+                fechaHoraInicio: '2026-11-18T10:30:0-05:00'
+                fechaHoraFin: '2026-11-18T11:00:0-05:00'
+                estado: CONFIRMADA
+                duracionMinutos: 30
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /api/v1/citas/{id}/reprogramacion:
+    patch:
+      tags: [Citas]
+      summary: Reprogramar una cita
+      description: |
+        Solo se reprograman citas PENDIENTE o CONFIRMADA. El nuevo horario debe
+        estar disponible; si ocurre un conflicto, la cita original no cambia.
+      operationId: reprogramarCita
+      parameters:
+        - $ref: '#/components/parameters/CitaId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReprogramarCitaRequest'
+            example:
+              nuevaFechaHoraInicio: '2026-11-19T11:00:0-05:00'
+      responses:
+        '200':
+          description: Cita reprogramada; el horario anterior queda libre
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CitaResponse'
+              example:
+                id: 128
+                codigo: AGX-2026-00128
+                negocioId: 2
+                servicioId: 3
+                empleadoId: 7
+                cliente:
+                  nombre: Laura Gómez
+                  telefono: '3000000000'
+                  email: laura@example.com
+                fechaHoraInicio: '2026-11-19T11:00:0-05:00'
+                fechaHoraFin: '2026-11-19T11:30:0-05:00'
+                estado: CONFIRMADA
+                duracionMinutos: 30
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /api/v1/citas/{id}/cancelacion:
+    patch:
+      tags: [Citas]
+      summary: Cancelar una cita
+      description: |
+        Solo se cancelan citas PENDIENTE o CONFIRMADA con al menos dos horas
+        de anticipación. Exactamente dos horas antes está permitido.
+      operationId: cancelarCita
+      parameters:
+        - $ref: '#/components/parameters/CitaId'
+      responses:
+        '200':
+          description: Cita cancelada correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelacionResponse'
+              example:
+                id: 128
+                codigo: AGX-2026-00128
+                estado: CANCELADA
+                mensaje: La cita fue cancelada y el horario quedó disponible.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /api/v1/negocios/{id}/horarios:
+    put:
+      tags: [Horarios]
+      summary: Configurar horario semanal del negocio
+      description: |
+        Operación exclusiva del administrador del negocio. La hora inicial debe
+        ser anterior a la final. No se deben invalidar citas existentes.
+      operationId: actualizarHorarioNegocio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador del negocio administrado por el usuario
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          example: 2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HorarioNegocioRequest'
+            example:
+              diaSemana: LUNES
+              horaInicio: '09:00'
+              horaFin: '18:00'
+      responses:
+        '200':
+          description: Horario actualizado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HorarioNegocioResponse'
+              example:
+                negocioId: 2
+                diaSemana: LUNES
+                horaInicio: '09:00'
+                horaFin: '18:00'
+                mensaje: Horario actualizado correctamente.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /api/v1/empleados/{id}/bloqueos:
+    post:
+      tags: [Bloqueos]
+      summary: Registrar bloqueo de disponibilidad
+      description: |
+        Operación exclusiva del administrador. El intervalo del bloqueo no
+        puede solaparse con citas activas existentes del empleado.
+      operationId: crearBloqueoEmpleado
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador del empleado del negocio
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          example: 7
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BloqueoEmpleadoRequest'
+            example:
+              fechaInicio: '2026-11-20T12:00:0-05:00'
+              fechaFin: '2026-11-20T13:00:0-05:00'
+              motivo: Descanso programado
+      responses:
+        '200':
+          description: Bloqueo registrado correctamente, según contrato de la Actividad 10
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BloqueoEmpleadoResponse'
+              example:
+                id: 45
+                empleadoId: 7
+                fechaInicio: '2026-11-20T12:00:0-05:00'
+                fechaFin: '2026-11-20T13:00:0-05:00'
+                motivo: Descanso programado
+                mensaje: Bloqueo registrado correctamente.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token JWT emitido al personal autenticado; se valida también la pertenencia al negocio y el rol.
+  parameters:
+    CitaId:
+      name: id
+      in: path
+      required: true
+      description: Identificador de la cita del negocio del usuario
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+      example: 128
+  responses:
+    BadRequest:
+      description: Solicitud mal formada, parámetro inválido o JSON incorrecto
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            codigo: 400
+            error: BAD_REQUEST
+            mensaje: El parámetro fecha debe tener el formato AAAA-MM-DD.
+            fechaHora: '2026-11-14T14:50:0-05:00'
+    Unauthorized:
+      description: No se proporcionó un token JWT válido o el token expiró
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            codigo: 401
+            error: UNAUTHORIZED
+            mensaje: Debes iniciar sesión para realizar esta operación.
+            fechaHora: '2026-11-14T14:50:0-05:00'
+    Conflict:
+      description: Conflicto de concurrencia o de disponibilidad con una cita existente
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            codigo: 409
+            error: CONFLICT
+            mensaje: El empleado ya tiene una cita en ese intervalo.
+            fechaHora: '2026-11-14T14:50:0-05:00'
+    Unprocessable:
+      description: Datos sintácticamente válidos que incumplen una regla de negocio
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            codigo: 422
+            error: UNPROCESSABLE_ENTITY
+            mensaje: El teléfono es obligatorio o la operación no cumple las reglas del negocio.
+            fechaHora: '2026-11-14T14:50:0-05:00'
+  schemas:
+    ClienteRequest:
+      type: object
+      additionalProperties: false
+      required: [nombre, telefono]
+      properties:
+        nombre:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: Laura Gómez
+        telefono:
+          type: string
+          minLength: 7
+          maxLength: 15
+          pattern: '^[0-9+ ]{7,15}$'
+          example: '3000000000'
+        email:
+          type: string
+          format: email
+          maxLength: 150
+          example: laura@example.com
+    ClienteResponse:
+      type: object
+      required: [nombre, telefono]
+      properties:
+        nombre:
+          type: string
+          example: Laura Gómez
+        telefono:
+          type: string
+          example: '3000000000'
+        email:
+          type: string
+          format: email
+          example: laura@example.com
+    CrearCitaRequest:
+      type: object
+      additionalProperties: false
+      required: [servicioId, empleadoId, fechaHoraInicio, cliente]
+      properties:
+        servicioId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 3
+        empleadoId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 7
+        fechaHoraInicio:
+          type: string
+          format: date-time
+          description: Hora local del negocio; el servidor debe interpretar la zona horaria configurada del establecimiento.
+          example: '2026-11-18T10:30:00-05:00'
+        cliente:
+          $ref: '#/components/schemas/ClienteRequest'
+    CitaResponse:
+      type: object
+      required: [id, codigo, negocioId, servicioId, empleadoId, cliente, fechaHoraInicio, fechaHoraFin, estado, duracionMinutos]
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 128
+        codigo:
+          type: string
+          example: AGX-2026-00128
+        negocioId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 2
+        servicioId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 3
+        empleadoId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 7
+        cliente:
+          $ref: '#/components/schemas/ClienteResponse'
+        fechaHoraInicio:
+          type: string
+          format: date-time
+          example: '2026-11-18T10:30:00-05:00'
+        fechaHoraFin:
+          type: string
+          format: date-time
+          example: '2026-11-18T11:00:00-05:00'
+        estado:
+          type: string
+          enum: [PENDIENTE, CONFIRMADA, CANCELADA, COMPLETADA]
+          example: CONFIRMADA
+        duracionMinutos:
+          type: integer
+          minimum: 5
+          maximum: 480
+          example: 30
+    ReprogramarCitaRequest:
+      type: object
+      additionalProperties: false
+      required: [nuevaFechaHoraInicio]
+      properties:
+        nuevaFechaHoraInicio:
+          type: string
+          format: date-time
+          example: '2026-11-19T11:00:00-05:00'
+    CancelacionResponse:
+      type: object
+      required: [id, codigo, estado, mensaje]
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 128
+        codigo:
+          type: string
+          example: AGX-2026-00128
+        estado:
+          type: string
+          enum: [CANCELADA]
+          example: CANCELADA
+        mensaje:
+          type: string
+          example: La cita fue cancelada y el horario quedó disponible.
+    FranjaDisponibilidadResponse:
+      type: object
+      required: [horaInicio, horaFin, estado]
+      properties:
+        horaInicio:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          example: '10:30'
+        horaFin:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          example: '11:00'
+        estado:
+          type: string
+          enum: [DISPONIBLE, OCUPADA, BLOQUEADA]
+          example: DISPONIBLE
+    DisponibilidadResponse:
+      type: object
+      required: [fecha, servicioId, empleadoId, duracionMinutos, franjas]
+      properties:
+        fecha:
+          type: string
+          format: date
+          example: '2026-11-18'
+        servicioId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 3
+        empleadoId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 7
+        duracionMinutos:
+          type: integer
+          minimum: 5
+          maximum: 480
+          example: 30
+        franjas:
+          type: array
+          items:
+            $ref: '#/components/schemas/FranjaDisponibilidadResponse'
+    HorarioNegocioRequest:
+      type: object
+      additionalProperties: false
+      required: [diaSemana, horaInicio, horaFin]
+      properties:
+        diaSemana:
+          type: string
+          enum: [LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO, DOMINGO]
+          example: LUNES
+        horaInicio:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          example: '09:00'
+        horaFin:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          example: '18:00'
+    HorarioNegocioResponse:
+      type: object
+      required: [negocioId, diaSemana, horaInicio, horaFin, mensaje]
+      properties:
+        negocioId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 2
+        diaSemana:
+          type: string
+          enum: [LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO, DOMINGO]
+          example: LUNES
+        horaInicio:
+          type: string
+          example: '09:00'
+        horaFin:
+          type: string
+          example: '18:00'
+        mensaje:
+          type: string
+          example: Horario actualizado correctamente.
+    BloqueoEmpleadoRequest:
+      type: object
+      additionalProperties: false
+      required: [fechaInicio, fechaFin, motivo]
+      properties:
+        fechaInicio:
+          type: string
+          format: date-time
+          example: '2026-11-20T12:00:00-05:00'
+        fechaFin:
+          type: string
+          format: date-time
+          example: '2026-11-20T13:00:00-05:00'
+        motivo:
+          type: string
+          minLength: 3
+          maxLength: 200
+          example: Descanso programado
+    BloqueoEmpleadoResponse:
+      type: object
+      required: [id, empleadoId, fechaInicio, fechaFin, motivo, mensaje]
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 45
+        empleadoId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 7
+        fechaInicio:
+          type: string
+          format: date-time
+          example: '2026-11-20T12:00:00-05:00'
+        fechaFin:
+          type: string
+          format: date-time
+          example: '2026-11-20T13:00:00-05:00'
+        motivo:
+          type: string
+          example: Descanso programado
+        mensaje:
+          type: string
+          example: Bloqueo registrado correctamente.
+    ErrorResponse:
+      type: object
+      required: [codigo, error, mensaje, fechaHora]
+      properties:
+        codigo:
+          type: integer
+          enum: [400, 401, 409, 422]
+          example: 409
+        error:
+          type: string
+          enum: [BAD_REQUEST, UNAUTHORIZED, CONFLICT, UNPROCESSABLE_ENTITY]
+          example: CONFLICT
+        mensaje:
+          type: string
+          minLength: 1
+          maxLength: 300
+          example: El empleado ya tiene una cita en ese intervalo.
+        fechaHora:
+          type: string
+          format: date-time
+          example: '2026-11-14T14:50:00-05:00'

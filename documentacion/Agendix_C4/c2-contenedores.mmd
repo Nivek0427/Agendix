@@ -1,0 +1,19 @@
+
+flowchart TB
+    Admin(["Administrador"]):::person
+    Empleado(["Empleado"]):::person
+
+    subgraph Agendix["Sistema Agendix"]
+        SPA["Aplicacion Web SPA - React<br/>Interfaz de administracion y agenda"]:::container
+        API["API REST - Spring Boot<br/>Seguridad JWT y logica de negocio"]:::container
+        DB[("Base de datos - MySQL 8<br/>Negocios, usuarios, clientes, citas y horarios")]:::database
+    end
+
+    Admin -->|"Utiliza"| SPA
+    Empleado -->|"Utiliza"| SPA
+    SPA -->|"HTTPS / REST / JSON"| API
+    API -->|"Spring Data JPA / JDBC"| DB
+
+    classDef person fill:#1A365D,color:#fff,stroke:#1A365D
+    classDef container fill:#2B6CB0,color:#fff,stroke:#1A365D
+    classDef database fill:#276749,color:#fff,stroke:#22543D

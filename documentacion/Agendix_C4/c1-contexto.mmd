@@ -1,0 +1,11 @@
+
+flowchart TB
+    Admin(["Administrador del negocio"]):::person
+    Empleado(["Empleado autorizado"]):::person
+    Agendix["Agendix - Sistema de gestion y agendamiento de citas"]:::system
+
+    Admin -->|"Gestiona empleados, servicios, horarios y citas"| Agendix
+    Empleado -->|"Consulta agenda y registra, reprograma o cancela citas"| Agendix
+
+    classDef person fill:#1A365D,color:#fff,stroke:#1A365D
+    classDef system fill:#2B6CB0,color:#fff,stroke:#1A365D
