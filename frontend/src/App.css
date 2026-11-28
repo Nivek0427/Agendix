@@ -74,6 +74,27 @@
 .status-banner.status-completada { border-color: #bfdbfe; background: #eff6ff; }
 .status-banner.status-pendiente { border-color: #fde68a; background: #fffbeb; }
 .alert.success { color: #166534; background: #f0fdf4; border-color: #bbf7d0; }
+.list-count { color: var(--text-muted, #64748b); font-size: .75rem; }
+.client-empty { min-height: 15rem; }
+.clients-table th, .clients-table td { white-space: nowrap; }
+.client-modal, .client-detail-modal { max-width: 42rem; }
+.client-profile { display: flex; align-items: center; gap: .8rem; margin: .8rem 0 1rem; padding: .8rem; border-radius: .5rem; background: #f8fafc; }
+.client-profile h3, .client-profile p { margin: 0; }
+.client-profile p { margin-top: .2rem; color: var(--text-muted, #64748b); font-size: .8rem; }
+.avatar-lg { width: 3.2rem; height: 3.2rem; font-size: 1rem; }
+.detail-panel-actions { margin-bottom: 1rem; }
+.client-history { border-top: 1px solid var(--border, #e5e7eb); padding-top: 1rem; }
+.client-history h3 { margin: 0 0 .7rem; }
+.history-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .8rem; padding: .7rem 0; border-bottom: 1px solid var(--border, #e5e7eb); font-size: .78rem; }
+.history-row strong, .history-row span { display: block; }
+.history-row span { margin-top: .2rem; color: var(--text-muted, #64748b); }
+.history-row a { color: var(--primary, #4f46e5); }
+.form-error { margin: .8rem 0 0; }
+.rec-option { width: 100%; border: 1px solid transparent; background: transparent; }
+.rec-option .rec-time { font-weight: 700; }
+.rec-option .rec-professional { color: var(--text-muted, #64748b); }
+.rec-option .rec-label { color: var(--primary, #4f46e5); font-size: .7rem; font-weight: 700; }
+@media (max-width: 760px) { .history-row { grid-template-columns: 1fr auto; } .history-row a { grid-column: 1 / -1; } .client-modal, .client-detail-modal { width: calc(100% - 2rem); } }
 .stat-card { display: flex; align-items: center; gap: .85rem; }
 .stat-icon { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: .75rem; background: var(--primary-light, #eef2ff); color: var(--primary, #4f46e5); }
 .stat-label { display: block; color: var(--text-muted, #64748b); font-size: .82rem; }

@@ -1,6 +1,7 @@
 import { demoBusiness } from '../mocks/agendixData'
 import { addDays, combineDateAndTime, minutesFromTime, toDateKey } from '../utils/dateUtils'
 import { getBusinessStore, updateBusinessStore } from './storageService'
+import { createClient as createStoredClient } from './clienteService'
 
 const ACTIVE_STATUSES = ['PENDIENTE', 'CONFIRMADA', 'COMPLETADA']
 const allowedTransitions = { PENDIENTE: ['CONFIRMADA', 'CANCELADA'], CONFIRMADA: ['COMPLETADA', 'CANCELADA'], CANCELADA: [], COMPLETADA: [] }
@@ -54,11 +55,7 @@ export const getAvailableSlots = ({ date, employeeId, serviceId, excludeAppointm
 
 export const getRecommendedSlots = (options) => getAvailableSlots(options).slice(0, 3)
 
-export const createClient = ({ name, phone, email = '', businessId = demoBusiness.id }) => {
-  if (!name?.trim() || !phone?.trim()) throw new Error('El nombre y el teléfono son obligatorios.')
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('El correo electrónico no tiene un formato válido.')
-  const client = { id: uid('client'), name: name.trim(), phone: phone.trim(), email: email.trim() }; updateBusinessStore(businessId, (data) => ({ ...data, clients: [...data.clients, client] })); return client
-}
+export const createClient = createStoredClient
 
 export const createAppointment = ({ clientId, employeeId, serviceId, date, time, notes = '', businessId = demoBusiness.id }) => {
   const data = getBusinessStore(businessId); if (!data?.clients.some((item) => item.id === clientId)) throw new Error('Selecciona un cliente válido del negocio.')

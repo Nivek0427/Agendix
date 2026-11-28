@@ -4,7 +4,8 @@ import ClientSelector from '../components/citas/ClientSelector'
 import ServiceEmployeeFields from '../components/citas/ServiceEmployeeFields'
 import SlotPicker from '../components/citas/SlotPicker'
 import AppointmentSummary from '../components/citas/AppointmentSummary'
-import { createAppointment, createClient, getAvailableSlots, getClients, getEmployees, getRecommendedSlots, getServices } from '../services/citaService'
+import { createAppointment, getAvailableSlots, getEmployees, getRecommendedSlots, getServices } from '../services/citaService'
+import { createClient, getClients } from '../services/clienteService'
 import { addDays, formatLongDate, toDateKey } from '../utils/dateUtils'
 
 export default function NuevaCita() {

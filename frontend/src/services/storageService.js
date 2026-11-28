@@ -20,7 +20,25 @@ const readStore = () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(initial))
     return initial
   }
-  try { return JSON.parse(stored) } catch {
+  try {
+    const parsed = JSON.parse(stored)
+    let changed = false
+    Object.values(parsed.businesses || {}).forEach((business) => {
+      business.clients = (business.clients || []).map((client) => {
+        if (client.businessId && client.createdAt && client.updatedAt) return client
+        changed = true
+        const createdAt = client.createdAt || new Date().toISOString()
+        return { ...client, businessId: client.businessId || business.business?.id, createdAt, updatedAt: client.updatedAt || createdAt }
+      })
+      business.appointments = (business.appointments || []).map((appointment) => {
+        if (appointment.history?.length) return appointment
+        changed = true
+        return { ...appointment, history: [{ id: `history-initial-${appointment.id}`, action: 'Cita registrada', at: appointment.start }] }
+      })
+    })
+    if (changed) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed))
+    return parsed
+  } catch {
     const initial = createInitialStore()
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(initial))
     return initial
