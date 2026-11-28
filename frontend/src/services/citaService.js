@@ -6,7 +6,7 @@ import { createClient as createStoredClient } from './clienteService'
 const ACTIVE_STATUSES = ['PENDIENTE', 'CONFIRMADA', 'COMPLETADA']
 const allowedTransitions = { PENDIENTE: ['CONFIRMADA', 'CANCELADA'], CONFIRMADA: ['COMPLETADA', 'CANCELADA'], CANCELADA: [], COMPLETADA: [] }
 const uid = (prefix) => `${prefix}-${typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`}`
-const enrich = (appointment, data) => ({ ...appointment, client: data.clients.find((item) => item.id === appointment.clientId), employee: data.employees.find((item) => item.id === appointment.employeeId), service: data.services.find((item) => item.id === appointment.serviceId) })
+const enrich = (appointment, data) => { const service = data.services.find((item) => item.id === appointment.serviceId); return { ...appointment, client: data.clients.find((item) => item.id === appointment.clientId), employee: data.employees.find((item) => item.id === appointment.employeeId), service: service ? { ...service, durationMinutes: appointment.serviceDurationMinutes ?? service.durationMinutes, price: appointment.servicePrice ?? service.price } : undefined } }
 const overlaps = (startA, endA, startB, endB) => minutesFromTime(startA) < minutesFromTime(endB) && minutesFromTime(endA) > minutesFromTime(startB)
 
 export const getAppointments = ({ startDate, endDate, employeeId = 'all', status = 'all', businessId = demoBusiness.id } = {}) => {
@@ -38,7 +38,7 @@ export const getActiveOccupancy = (appointments) => appointments.filter((item) =
 
 export const getAvailableSlots = ({ date, employeeId, serviceId, excludeAppointmentId, businessId = demoBusiness.id }) => {
   const data = getBusinessStore(businessId); const employee = data?.employees.find((item) => item.id === employeeId && item.active !== false); const service = data?.services.find((item) => item.id === serviceId && item.active !== false)
-  if (!data || !employee || !service || !employee.serviceIds.includes(serviceId)) return []
+  if (!data || !employee || !service || !employee.serviceIds.includes(serviceId) || !employee.workStart || !employee.workEnd || !employee.workDays?.length) return []
   const selectedDate = new Date(`${date}T00:00:00`); const businessHours = data.businessHours.find((item) => item.dayOfWeek === selectedDate.getDay())
   if (!businessHours || businessHours.closed || !employee.workDays.includes(selectedDate.getDay())) return []
   const open = Math.max(minutesFromTime(businessHours.open), minutesFromTime(employee.workStart)); const close = Math.min(minutesFromTime(businessHours.close), minutesFromTime(employee.workEnd)); const today = new Date(); const isToday = toDateKey(today) === date
@@ -47,7 +47,7 @@ export const getAvailableSlots = ({ date, employeeId, serviceId, excludeAppointm
   const slots = []
   for (let start = open; start + service.durationMinutes <= close; start += 30) {
     const time = `${String(Math.floor(start / 60)).padStart(2, '0')}:${String(start % 60).padStart(2, '0')}`; const end = `${String(Math.floor((start + service.durationMinutes) / 60)).padStart(2, '0')}:${String((start + service.durationMinutes) % 60).padStart(2, '0')}`; const slotStart = combineDateAndTime(selectedDate, time); const slotEnd = combineDateAndTime(selectedDate, end)
-    const valid = (!isToday || slotStart >= today) && !occupied.some((item) => { const itemStart = new Date(item.start); const itemEnd = new Date(itemStart.getTime() + (data.services.find((s) => s.id === item.serviceId)?.durationMinutes || 30) * 60000); return slotStart < itemEnd && slotEnd > itemStart }) && !unavailable.some((item) => overlaps(time, end, item.start, item.end))
+    const valid = (!isToday || slotStart >= today) && !occupied.some((item) => { const itemStart = new Date(item.start); const itemEnd = new Date(itemStart.getTime() + (item.serviceDurationMinutes ?? data.services.find((s) => s.id === item.serviceId)?.durationMinutes ?? 30) * 60000); return slotStart < itemEnd && slotEnd > itemStart }) && !unavailable.some((item) => overlaps(time, end, item.start, item.end))
     if (valid) slots.push({ time, endTime: end })
   }
   return slots
@@ -60,7 +60,8 @@ export const createClient = createStoredClient
 export const createAppointment = ({ clientId, employeeId, serviceId, date, time, notes = '', businessId = demoBusiness.id }) => {
   const data = getBusinessStore(businessId); if (!data?.clients.some((item) => item.id === clientId)) throw new Error('Selecciona un cliente válido del negocio.')
   const slot = getAvailableSlots({ date, employeeId, serviceId, businessId }).find((item) => item.time === time); if (!slot) throw new Error('El horario seleccionado ya no está disponible.')
-  const appointment = { id: uid('appointment'), businessId, clientId, employeeId, serviceId, start: combineDateAndTime(new Date(`${date}T00:00:00`), time).toISOString(), status: 'PENDIENTE', notes: notes.trim(), history: [{ id: uid('history'), action: 'Cita registrada', at: new Date().toISOString() }] }
+  const service = data.services.find((item) => item.id === serviceId)
+  const appointment = { id: uid('appointment'), businessId, clientId, employeeId, serviceId, serviceDurationMinutes: service.durationMinutes, servicePrice: service.price, start: combineDateAndTime(new Date(`${date}T00:00:00`), time).toISOString(), status: 'PENDIENTE', notes: notes.trim(), history: [{ id: uid('history'), action: 'Cita registrada', at: new Date().toISOString() }] }
   updateBusinessStore(businessId, (current) => ({ ...current, appointments: [...current.appointments, appointment] })); return getAppointmentById(appointment.id, businessId)
 }
 

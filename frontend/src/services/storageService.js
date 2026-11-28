@@ -24,6 +24,16 @@ const readStore = () => {
     const parsed = JSON.parse(stored)
     let changed = false
     Object.values(parsed.businesses || {}).forEach((business) => {
+      business.services = (business.services || []).map((service) => {
+        const next = { description: '', active: true, ...service }
+        if (!('description' in service) || !('active' in service)) changed = true
+        return next
+      })
+      business.employees = (business.employees || []).map((employee) => {
+        const next = { phone: '', serviceIds: [], active: true, workDays: [], workStart: null, workEnd: null, ...employee }
+        if (!('phone' in employee) || !('active' in employee) || !('serviceIds' in employee)) changed = true
+        return next
+      })
       business.clients = (business.clients || []).map((client) => {
         if (client.businessId && client.createdAt && client.updatedAt) return client
         changed = true
@@ -31,9 +41,12 @@ const readStore = () => {
         return { ...client, businessId: client.businessId || business.business?.id, createdAt, updatedAt: client.updatedAt || createdAt }
       })
       business.appointments = (business.appointments || []).map((appointment) => {
-        if (appointment.history?.length) return appointment
-        changed = true
-        return { ...appointment, history: [{ id: `history-initial-${appointment.id}`, action: 'Cita registrada', at: appointment.start }] }
+        const service = business.services.find((item) => item.id === appointment.serviceId)
+        const next = { ...appointment }
+        if (!appointment.history?.length) { next.history = [{ id: `history-initial-${appointment.id}`, action: 'Cita registrada', at: appointment.start }]; changed = true }
+        if (next.serviceDurationMinutes == null && service) { next.serviceDurationMinutes = service.durationMinutes; changed = true }
+        if (next.servicePrice == null && service) { next.servicePrice = service.price; changed = true }
+        return next
       })
     })
     if (changed) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed))

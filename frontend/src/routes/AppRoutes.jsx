@@ -9,6 +9,8 @@ import NuevaCita from '../pages/NuevaCita'
 import DetalleCita from '../pages/DetalleCita'
 import ReprogramarCita from '../pages/ReprogramarCita'
 import Clientes from '../pages/Clientes'
+import Servicios from '../pages/Servicios'
+import Empleados from '../pages/Empleados'
 
 const pages = {
   dashboard: {
@@ -66,8 +68,8 @@ export function AppRoutes() {
           <Route path="/citas/:id" element={<DetalleCita />} />
           <Route path="/clientes" element={<Clientes />} />
           <Route element={<ProtectedRoute allowedRoles={['ADMINISTRADOR']} />}>
-            <Route path="/servicios" element={<Page page="services" />} />
-            <Route path="/empleados" element={<Page page="employees" />} />
+            <Route path="/servicios" element={<Servicios />} />
+            <Route path="/empleados" element={<Empleados />} />
             <Route path="/horarios" element={<Page page="schedules" />} />
           </Route>
         </Route>

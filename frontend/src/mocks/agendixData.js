@@ -8,16 +8,16 @@ export const demoBusiness = {
 }
 
 export const demoServices = [
-  { id: 'service-corte', name: 'Corte clásico', durationMinutes: 45, price: 28000 },
-  { id: 'service-barba', name: 'Corte + barba', durationMinutes: 60, price: 42000 },
-  { id: 'service-facial', name: 'Afeitado facial', durationMinutes: 30, price: 22000 },
-  { id: 'service-color', name: 'Diseño y color', durationMinutes: 90, price: 65000 },
+  { id: 'service-corte', name: 'Corte clásico', description: 'Corte tradicional personalizado según el estilo del cliente.', durationMinutes: 45, price: 28000, active: true },
+  { id: 'service-barba', name: 'Corte + barba', description: 'Servicio completo de corte, perfilado y arreglo de barba.', durationMinutes: 60, price: 42000, active: true },
+  { id: 'service-facial', name: 'Afeitado facial', description: 'Afeitado y cuidado facial con acabado profesional.', durationMinutes: 30, price: 22000, active: true },
+  { id: 'service-color', name: 'Diseño y color', description: 'Diseño de imagen y coloración especializada.', durationMinutes: 90, price: 65000, active: true },
 ]
 
 export const demoEmployees = [
-  { id: 'employee-andres', name: 'Andrés Martínez', initials: 'AM', role: 'Barbero', serviceIds: ['service-corte', 'service-barba', 'service-facial'], workDays: [1, 2, 3, 4, 5, 6], workStart: '09:00', workEnd: '18:00', active: true },
-  { id: 'employee-felipe', name: 'Felipe Ramírez', initials: 'FR', role: 'Barbero', serviceIds: ['service-corte', 'service-barba', 'service-color'], workDays: [1, 2, 3, 4, 5, 6], workStart: '09:00', workEnd: '18:00', active: true },
-  { id: 'employee-camila', name: 'Camila Torres', initials: 'CT', role: 'Administradora', serviceIds: ['service-corte', 'service-color'], workDays: [1, 2, 3, 4, 5], workStart: '09:00', workEnd: '18:00', active: true },
+  { id: 'employee-andres', name: 'Andrés Martínez', initials: 'AM', phone: '301 555 2098', role: 'Barbero', serviceIds: ['service-corte', 'service-barba', 'service-facial'], workDays: [1, 2, 3, 4, 5, 6], workStart: '09:00', workEnd: '18:00', active: true },
+  { id: 'employee-felipe', name: 'Felipe Ramírez', initials: 'FR', phone: '315 555 4488', role: 'Barbero', serviceIds: ['service-corte', 'service-barba', 'service-color'], workDays: [1, 2, 3, 4, 5, 6], workStart: '09:00', workEnd: '18:00', active: true },
+  { id: 'employee-camila', name: 'Camila Torres', initials: 'CT', phone: '300 555 7120', role: 'Administradora', serviceIds: ['service-corte', 'service-color'], workDays: [1, 2, 3, 4, 5], workStart: '09:00', workEnd: '18:00', active: true },
 ]
 
 export const demoClients = [
