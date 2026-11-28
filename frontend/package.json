@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test": "node --loader ./tests/resolve-loader.mjs --test tests",
     "preview": "vite preview"
   },
   "dependencies": {

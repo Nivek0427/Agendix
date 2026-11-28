@@ -12,7 +12,7 @@ La documentación principal del proyecto está en `documentacion/`, utilizando r
 
 Los proyectos de referencia no pertenecen al repositorio Agendix. Permanecen fuera de él, en `../referencias/` relativo a la raíz de este repositorio, es decir, en `AgendixWorkspace/referencias/`. No deben copiarse ni modificarse como parte del desarrollo.
 
-Estado actual: fase de construcción de la base visual del frontend. React, Vite, React Router DOM y Git ya están inicializados. El backend todavía es únicamente un espacio reservado.
+Estado actual: frontend funcional de demostración finalizado como MVP académico. React, Vite, React Router DOM y Git están inicializados; el backend todavía es únicamente un espacio reservado.
 
 ## Decisiones aprobadas
 
@@ -139,6 +139,24 @@ npm.cmd run build
 ```
 
 El frontend ya fue inicializado. No se debe volver a ejecutar el scaffold de Vite ni instalar dependencias adicionales sin autorización.
+
+## Pruebas y documentación técnica
+
+- Ejecutar `npm.cmd test` desde `frontend/` para las pruebas determinísticas aisladas.
+- Ejecutar `npm.cmd run build` para verificar la compilación.
+- La revisión de requerimientos está en `documentacion/MatrizTrazabilidadFrontend.md`.
+- El informe de revisión está en `documentacion/RevisionFrontend.md`.
+- Las necesidades de integración están en `documentacion/PendientesIntegracionBackend.md`.
+- Los PDFs académicos, OpenAPI y C4 son documentos de referencia y no deben modificarse.
+
+## Estado de cierre del frontend
+
+- Las diez interfaces principales están implementadas como una demostración funcional.
+- La autenticación y la persistencia actuales son simuladas mediante el almacenamiento local del navegador; no representan seguridad de producción.
+- La suite automatizada actual contiene 21 pruebas aprobadas y 0 fallidas.
+- El backend Spring Boot, la integración REST y MySQL 8 están pendientes de desarrollo.
+- Los requerimientos no funcionales quedan sujetos a pruebas posteriores del sistema completo.
+- Agendix no debe declararse listo para producción hasta completar el backend, la seguridad real, la persistencia y las pruebas de integración.
 
 ## Restricciones
 

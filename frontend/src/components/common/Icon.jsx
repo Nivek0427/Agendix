@@ -9,6 +9,7 @@ const icons = {
   logout: '<path d="M10 17l5-5-5-5m5 5H3m11-9h6v18h-6"/>',
   bell: '<path d="M18 8a6 6 0 00-12 0c0 7-3 7-3 9h18c0-2-3-3-3-9M10 21h4"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
   mail: '<path d="M4 6h16v12H4zM4 7l8 6 8-6"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/>',
   eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/>',

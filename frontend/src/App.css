@@ -166,3 +166,17 @@
 .agenda-legend { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; color: var(--text-muted, #64748b); font-size: .78rem; }
 .agenda-legend span { display: inline-flex; align-items: center; gap: .4rem; }
 @media (max-width: 760px) { .agenda-toolbar { align-items: stretch; flex-direction: column; } .agenda-navigation { flex-wrap: wrap; } .agenda-filters { flex-wrap: wrap; } .page-header { align-items: flex-start; flex-direction: column; } .appointments-table { min-width: 700px; } }
+.schedule-column-head { display: grid; grid-template-columns: minmax(9rem, 1.2fr) minmax(7rem, .7fr) minmax(7rem, .7fr) 1fr; gap: .75rem; padding: .65rem .75rem .35rem; color: var(--text-muted, #64748b); font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.day-row { display: grid; grid-template-columns: minmax(9rem, 1.2fr) minmax(7rem, .7fr) minmax(7rem, .7fr) 1fr; align-items: center; gap: .75rem; padding: .65rem .75rem; border-top: 1px solid var(--border, #e5e7eb); }
+.day-row.closed { background: #f8fafc; color: var(--text-muted, #64748b); }
+.day-row .time-pill { width: 100%; min-width: 0; }
+.inline-schedule-form { display: grid; grid-template-columns: repeat(4, minmax(7rem, 1fr)) minmax(10rem, 1.4fr) auto auto; align-items: end; gap: .75rem; padding: .75rem; }
+.inline-schedule-form .field { min-width: 0; }
+.config-list { display: grid; gap: .5rem; padding: .75rem; }
+.config-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .7rem; border: 1px solid var(--border, #e5e7eb); border-radius: .5rem; background: #fff; }
+.config-row small { display: block; margin-top: .2rem; color: var(--text-muted, #64748b); }
+@media (max-width: 900px) { .inline-schedule-form { grid-template-columns: repeat(2, minmax(8rem, 1fr)); } .block-reason { grid-column: span 2; } }
+@media (max-width: 760px) { .schedule-column-head { display: none; } .day-row { grid-template-columns: minmax(8rem, 1fr) minmax(6.5rem, .8fr) minmax(6.5rem, .8fr); } .day-row .break-text { grid-column: 1 / -1; padding-left: 1.7rem; font-size: .75rem; } .inline-schedule-form { grid-template-columns: 1fr 1fr; } .inline-schedule-form .block-reason { grid-column: 1 / -1; } .inline-schedule-form button { width: 100%; } .config-row { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 1100px) { .dashboard-grid > *, .schedule-layout > * { min-width: 0; } .inline-schedule-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .inline-schedule-form .block-reason { grid-column: span 2; } }
+.sidebar-close { display: none; }
+@media (max-width: 800px) { .sidebar-close { display: grid; position: absolute; top: 1rem; right: 1rem; z-index: 2; } }

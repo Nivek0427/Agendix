@@ -1,5 +1,5 @@
 import { demoBusiness } from '../mocks/agendixData'
-import { addDays, combineDateAndTime, minutesFromTime, toDateKey } from '../utils/dateUtils'
+import { addDays, combineDateAndTime, minutesFromTime, parseDateKey, toDateKey } from '../utils/dateUtils'
 import { getBusinessStore, updateBusinessStore } from './storageService'
 import { createClient as createStoredClient } from './clienteService'
 
@@ -29,9 +29,12 @@ export const getAvailabilityItems = ({ date, time, employeeId = 'all', businessI
   if (employeeId === 'all') return []
   const data = getBusinessStore(businessId)
   if (!data) return []
-  const dayOfWeek = new Date(date).getDay(); const dateKey = toDateKey(date); const timeEnd = minutesFromTime(time) + 60
-  const items = [...data.breaks.filter((item) => item.employeeId === employeeId && item.dayOfWeek === dayOfWeek), ...data.availabilityBlocks.filter((item) => item.employeeId === employeeId && ((item.startAt && item.endAt && new Date(item.startAt) < combineDateAndTime(new Date(date), `${String(Math.floor(timeEnd / 60)).padStart(2, '0')}:${String(timeEnd % 60).padStart(2, '0')}`) && new Date(item.endAt) > combineDateAndTime(new Date(date), time)) || item.date === dateKey))]
-  return items.filter((item) => minutesFromTime(item.start) < timeEnd && minutesFromTime(item.end) > minutesFromTime(time))
+  const calendarDate = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? parseDateKey(date) : new Date(date)
+  const dayOfWeek = calendarDate.getDay(); const dateKey = toDateKey(calendarDate); const timeEnd = minutesFromTime(time) + 60
+  const slotStart = combineDateAndTime(calendarDate, time)
+  const slotEnd = combineDateAndTime(calendarDate, `${String(Math.floor(timeEnd / 60)).padStart(2, '0')}:${String(timeEnd % 60).padStart(2, '0')}`)
+  const items = [...data.breaks.filter((item) => item.employeeId === employeeId && item.dayOfWeek === dayOfWeek), ...data.availabilityBlocks.filter((item) => item.employeeId === employeeId && (item.startAt && item.endAt ? new Date(item.startAt) < slotEnd && new Date(item.endAt) > slotStart : item.date === dateKey))]
+  return items.filter((item) => item.startAt && item.endAt ? true : minutesFromTime(item.start) < timeEnd && minutesFromTime(item.end) > minutesFromTime(time))
 }
 
 export const getActiveOccupancy = (appointments) => appointments.filter((item) => item.status !== 'CANCELADA')
@@ -55,7 +58,17 @@ export const getAvailableSlots = ({ date, employeeId, serviceId, excludeAppointm
   return slots
 }
 
-export const getRecommendedSlots = (options) => getAvailableSlots(options).slice(0, 3)
+const slotMinutes = (value) => { const date = new Date(value); return date.getHours() * 60 + date.getMinutes() }
+const recommendationScore = (slot, appointments, durationMinutes) => {
+  const start = minutesFromTime(slot.time); const end = start + durationMinutes
+  const fillsBefore = appointments.some((item) => slotMinutes(item.start) + (item.serviceDurationMinutes || 30) === start)
+  const fillsAfter = appointments.some((item) => slotMinutes(item.start) === end)
+  return (fillsBefore ? 2 : 0) + (fillsAfter ? 2 : 0)
+}
+export const getRecommendedSlots = ({ date, employeeId, serviceId, excludeAppointmentId, businessId = demoBusiness.id }) => {
+  const slots = getAvailableSlots({ date, employeeId, serviceId, excludeAppointmentId, businessId }); const data = getBusinessStore(businessId); const service = data?.services.find((item) => item.id === serviceId); const appointments = data?.appointments.filter((item) => item.employeeId === employeeId && item.id !== excludeAppointmentId && item.status !== 'CANCELADA' && toDateKey(item.start) === date) || []
+  return slots.map((slot) => ({ slot, score: recommendationScore(slot, appointments, service?.durationMinutes || 30) })).sort((a, b) => b.score - a.score || minutesFromTime(a.slot.time) - minutesFromTime(b.slot.time)).slice(0, 3).map(({ slot }) => slot)
+}
 
 export const createClient = createStoredClient
 
@@ -67,9 +80,9 @@ export const createAppointment = ({ clientId, employeeId, serviceId, date, time,
   updateBusinessStore(businessId, (current) => ({ ...current, appointments: [...current.appointments, appointment] })); return getAppointmentById(appointment.id, businessId)
 }
 
-export const updateAppointmentStatus = ({ id, nextStatus, reason = '', businessId = demoBusiness.id }) => {
+export const updateAppointmentStatus = ({ id, nextStatus, reason = '', businessId = demoBusiness.id, now = new Date() }) => {
   const data = getBusinessStore(businessId); const appointment = data?.appointments.find((item) => item.id === id); if (!appointment || !allowedTransitions[appointment.status]?.includes(nextStatus)) throw new Error('La transición de estado no está permitida.')
-  if (nextStatus === 'CANCELADA' && new Date(appointment.start).getTime() - Date.now() < 2 * 60 * 60 * 1000) throw new Error('La cancelación requiere al menos dos horas de anticipación.')
+  if (nextStatus === 'CANCELADA' && new Date(appointment.start).getTime() - new Date(now).getTime() < 2 * 60 * 60 * 1000) throw new Error('La cancelación requiere al menos dos horas de anticipación.')
   updateBusinessStore(businessId, (current) => ({ ...current, appointments: current.appointments.map((item) => item.id === id ? { ...item, status: nextStatus, history: [...(item.history || []), { id: uid('history'), action: reason || `Estado actualizado a ${nextStatus}`, at: new Date().toISOString() }] } : item) })); return getAppointmentById(id, businessId)
 }
 

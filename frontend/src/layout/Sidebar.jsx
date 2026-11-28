@@ -28,6 +28,7 @@ export function Sidebar({ isOpen, onNavigate }) {
 
   return (
     <aside className={`sidebar${isOpen ? ' open' : ''}`} aria-label="Navegación principal">
+      <button className="sidebar-close icon-button" type="button" aria-label="Cerrar menú" onClick={onNavigate}><Icon name="close" /></button>
       <NavLink className="brand" to="/dashboard" onClick={onNavigate}>
         <span className="brand-mark">A</span>
         <span>Agendix</span>
