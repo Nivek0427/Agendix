@@ -15,9 +15,9 @@ export const demoServices = [
 ]
 
 export const demoEmployees = [
-  { id: 'employee-andres', name: 'Andrés Martínez', initials: 'AM', role: 'Barbero', serviceIds: ['service-corte', 'service-barba', 'service-facial'], active: true },
-  { id: 'employee-felipe', name: 'Felipe Ramírez', initials: 'FR', role: 'Barbero', serviceIds: ['service-corte', 'service-barba', 'service-color'], active: true },
-  { id: 'employee-camila', name: 'Camila Torres', initials: 'CT', role: 'Administradora', serviceIds: ['service-corte', 'service-color'], active: true },
+  { id: 'employee-andres', name: 'Andrés Martínez', initials: 'AM', role: 'Barbero', serviceIds: ['service-corte', 'service-barba', 'service-facial'], workDays: [1, 2, 3, 4, 5, 6], workStart: '09:00', workEnd: '18:00', active: true },
+  { id: 'employee-felipe', name: 'Felipe Ramírez', initials: 'FR', role: 'Barbero', serviceIds: ['service-corte', 'service-barba', 'service-color'], workDays: [1, 2, 3, 4, 5, 6], workStart: '09:00', workEnd: '18:00', active: true },
+  { id: 'employee-camila', name: 'Camila Torres', initials: 'CT', role: 'Administradora', serviceIds: ['service-corte', 'service-color'], workDays: [1, 2, 3, 4, 5], workStart: '09:00', workEnd: '18:00', active: true },
 ]
 
 export const demoClients = [
@@ -54,7 +54,9 @@ export const demoBusinessHours = [
 ]
 
 export const demoBreaks = [
-  { id: 'break-daily', employeeId: null, dayOfWeek: null, start: '12:00', end: '13:00', label: 'Descanso' },
+  { id: 'break-andres', employeeId: 'employee-andres', dayOfWeek: 1, start: '12:00', end: '13:00', label: 'Descanso' },
+  { id: 'break-felipe', employeeId: 'employee-felipe', dayOfWeek: 3, start: '12:00', end: '13:00', label: 'Descanso' },
+  { id: 'break-camila', employeeId: 'employee-camila', dayOfWeek: 5, start: '12:00', end: '13:00', label: 'Descanso' },
 ]
 
 export const demoAvailabilityBlocks = [

@@ -45,8 +45,9 @@ export const formatLongDate = (date) => new Intl.DateTimeFormat('es-CO', {
 
 export const formatWeekRange = (start) => {
   const end = addDays(start, 6)
-  const startText = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short' }).format(start)
-  const endText = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric' }).format(end)
+  const format = (value, options) => new Intl.DateTimeFormat('es-CO', options).format(value).replace(/de ([a-záéíóúñ]+)/i, (_, month) => `de ${month.charAt(0).toUpperCase()}${month.slice(1)}`)
+  const startText = format(start, { day: 'numeric', month: 'long' })
+  const endText = format(end, { day: 'numeric', month: 'long', year: 'numeric' })
   return `${startText} – ${endText}`
 }
 
