@@ -25,13 +25,18 @@ const readStore = () => {
     let changed = false
     Object.values(parsed.businesses || {}).forEach((business) => {
       business.services = (business.services || []).map((service) => {
-        const next = { description: '', active: true, ...service }
+        const demoService = demoServices.find((item) => item.id === service.id)
+        const next = { description: !('description' in service) ? (demoService?.description || '') : service.description, active: true, ...service }
         if (!('description' in service) || !('active' in service)) changed = true
         return next
       })
       business.employees = (business.employees || []).map((employee) => {
         const next = { phone: '', serviceIds: [], active: true, workDays: [], workStart: null, workEnd: null, ...employee }
         if (!('phone' in employee) || !('active' in employee) || !('serviceIds' in employee)) changed = true
+        if (!employee.workSchedule) {
+          next.workSchedule = Array.from({ length: 7 }, (_, dayOfWeek) => ({ dayOfWeek, enabled: next.workDays.includes(dayOfWeek), start: next.workDays.includes(dayOfWeek) ? next.workStart : null, end: next.workDays.includes(dayOfWeek) ? next.workEnd : null }))
+          changed = true
+        }
         return next
       })
       business.clients = (business.clients || []).map((client) => {
@@ -47,6 +52,12 @@ const readStore = () => {
         if (next.serviceDurationMinutes == null && service) { next.serviceDurationMinutes = service.durationMinutes; changed = true }
         if (next.servicePrice == null && service) { next.servicePrice = service.price; changed = true }
         return next
+      })
+      business.availabilityBlocks = (business.availabilityBlocks || []).map((block) => {
+        if (block.startAt && block.endAt) return block
+        changed = true
+        const date = block.date || new Date().toISOString().slice(0, 10)
+        return { ...block, startAt: new Date(`${date}T${block.start}:00`).toISOString(), endAt: new Date(`${date}T${block.end}:00`).toISOString() }
       })
     })
     if (changed) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed))

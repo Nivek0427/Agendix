@@ -79,6 +79,12 @@
 .catalog-toolbar .search-bar { flex: 1; max-width: 28rem; }
 .filter-field { display: grid; gap: .3rem; color: var(--text-muted, #64748b); font-size: .72rem; }
 .filter-field select { min-width: 8rem; padding: .55rem .65rem; border: 1px solid var(--border, #e5e7eb); border-radius: .45rem; background: #fff; color: inherit; }
+.state-select { min-height: 2.75rem; border: 1px solid var(--border, #e5e7eb); border-radius: .55rem; background: #fff; color: var(--text, #334155); font: inherit; }
+.toggle { appearance: none; width: 2.45rem; height: 1.35rem; padding: 0; border: 0; border-radius: 99px; background: #cbd5e1; position: relative; cursor: pointer; transition: background .2s ease; }
+.toggle::after { content: ''; position: absolute; top: .2rem; left: .2rem; width: .95rem; height: .95rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .2); transition: transform .2s ease; }
+.toggle.on { background: #10b981; }
+.toggle.on::after { transform: translateX(1.1rem); }
+.employee-card .badge { width: max-content; min-height: 1.25rem; padding: .2rem .5rem; font-size: .68rem; line-height: 1; }
 .service-description { margin-top: 1rem; }
 .service-checks { display: grid; gap: .55rem; margin: 1rem 0 0; padding: 1rem; border: 1px solid var(--border, #e5e7eb); border-radius: .5rem; }
 .service-checks legend { padding: 0 .35rem; font-weight: 600; color: var(--text, #334155); }

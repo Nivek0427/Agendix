@@ -11,6 +11,7 @@ import ReprogramarCita from '../pages/ReprogramarCita'
 import Clientes from '../pages/Clientes'
 import Servicios from '../pages/Servicios'
 import Empleados from '../pages/Empleados'
+import Horarios from '../pages/Horarios'
 
 const pages = {
   dashboard: {
@@ -70,7 +71,7 @@ export function AppRoutes() {
           <Route element={<ProtectedRoute allowedRoles={['ADMINISTRADOR']} />}>
             <Route path="/servicios" element={<Servicios />} />
             <Route path="/empleados" element={<Empleados />} />
-            <Route path="/horarios" element={<Page page="schedules" />} />
+            <Route path="/horarios" element={<Horarios />} />
           </Route>
         </Route>
       </Route>

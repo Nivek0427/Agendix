@@ -30,7 +30,7 @@ export const getAvailabilityItems = ({ date, time, employeeId = 'all', businessI
   const data = getBusinessStore(businessId)
   if (!data) return []
   const dayOfWeek = new Date(date).getDay(); const dateKey = toDateKey(date); const timeEnd = minutesFromTime(time) + 60
-  const items = [...data.breaks.filter((item) => item.employeeId === employeeId && item.dayOfWeek === dayOfWeek), ...data.availabilityBlocks.filter((item) => item.employeeId === employeeId && item.date === dateKey)]
+  const items = [...data.breaks.filter((item) => item.employeeId === employeeId && item.dayOfWeek === dayOfWeek), ...data.availabilityBlocks.filter((item) => item.employeeId === employeeId && ((item.startAt && item.endAt && new Date(item.startAt) < combineDateAndTime(new Date(date), `${String(Math.floor(timeEnd / 60)).padStart(2, '0')}:${String(timeEnd % 60).padStart(2, '0')}`) && new Date(item.endAt) > combineDateAndTime(new Date(date), time)) || item.date === dateKey))]
   return items.filter((item) => minutesFromTime(item.start) < timeEnd && minutesFromTime(item.end) > minutesFromTime(time))
 }
 
@@ -41,13 +41,15 @@ export const getAvailableSlots = ({ date, employeeId, serviceId, excludeAppointm
   if (!data || !employee || !service || !employee.serviceIds.includes(serviceId) || !employee.workStart || !employee.workEnd || !employee.workDays?.length) return []
   const selectedDate = new Date(`${date}T00:00:00`); const businessHours = data.businessHours.find((item) => item.dayOfWeek === selectedDate.getDay())
   if (!businessHours || businessHours.closed || !employee.workDays.includes(selectedDate.getDay())) return []
-  const open = Math.max(minutesFromTime(businessHours.open), minutesFromTime(employee.workStart)); const close = Math.min(minutesFromTime(businessHours.close), minutesFromTime(employee.workEnd)); const today = new Date(); const isToday = toDateKey(today) === date
+  const employeeDay = employee.workSchedule?.find((item) => item.dayOfWeek === selectedDate.getDay()) || { enabled: employee.workDays.includes(selectedDate.getDay()), start: employee.workStart, end: employee.workEnd }; if (!employeeDay.enabled || !employeeDay.start || !employeeDay.end) return []
+  const open = Math.max(minutesFromTime(businessHours.open), minutesFromTime(employeeDay.start)); const close = Math.min(minutesFromTime(businessHours.close), minutesFromTime(employeeDay.end)); const today = new Date(); const isToday = toDateKey(today) === date
   const occupied = data.appointments.filter((item) => item.id !== excludeAppointmentId && item.employeeId === employeeId && ACTIVE_STATUSES.includes(item.status) && toDateKey(item.start) === date)
-  const unavailable = [...data.breaks.filter((item) => item.employeeId === employeeId && item.dayOfWeek === selectedDate.getDay()), ...data.availabilityBlocks.filter((item) => item.employeeId === employeeId && item.date === date)]
+  const unavailable = data.breaks.filter((item) => item.employeeId === employeeId && item.dayOfWeek === selectedDate.getDay())
+  const blocks = data.availabilityBlocks.filter((item) => item.employeeId === employeeId)
   const slots = []
   for (let start = open; start + service.durationMinutes <= close; start += 30) {
     const time = `${String(Math.floor(start / 60)).padStart(2, '0')}:${String(start % 60).padStart(2, '0')}`; const end = `${String(Math.floor((start + service.durationMinutes) / 60)).padStart(2, '0')}:${String((start + service.durationMinutes) % 60).padStart(2, '0')}`; const slotStart = combineDateAndTime(selectedDate, time); const slotEnd = combineDateAndTime(selectedDate, end)
-    const valid = (!isToday || slotStart >= today) && !occupied.some((item) => { const itemStart = new Date(item.start); const itemEnd = new Date(itemStart.getTime() + (item.serviceDurationMinutes ?? data.services.find((s) => s.id === item.serviceId)?.durationMinutes ?? 30) * 60000); return slotStart < itemEnd && slotEnd > itemStart }) && !unavailable.some((item) => overlaps(time, end, item.start, item.end))
+    const valid = (!isToday || slotStart >= today) && !occupied.some((item) => { const itemStart = new Date(item.start); const itemEnd = new Date(itemStart.getTime() + (item.serviceDurationMinutes ?? data.services.find((s) => s.id === item.serviceId)?.durationMinutes ?? 30) * 60000); return slotStart < itemEnd && slotEnd > itemStart }) && !unavailable.some((item) => overlaps(time, end, item.start, item.end)) && !blocks.some((item) => item.startAt && item.endAt ? slotStart < new Date(item.endAt) && slotEnd > new Date(item.startAt) : item.date === date && overlaps(time, end, item.start, item.end))
     if (valid) slots.push({ time, endTime: end })
   }
   return slots
