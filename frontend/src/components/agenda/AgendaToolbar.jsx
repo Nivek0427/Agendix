@@ -1,0 +1,6 @@
+import Icon from '../common/Icon'
+import { formatWeekRange } from '../../utils/dateUtils'
+
+export default function AgendaToolbar({ weekStart, onPrevious, onNext, onToday, employees, employeeId, onEmployeeChange, status, onStatusChange }) {
+  return <div className="agenda-toolbar"><div className="agenda-navigation"><button className="icon-button" onClick={onPrevious} aria-label="Semana anterior"><Icon name="chevronLeft" size={18} /></button><button className="button button-secondary button-today" onClick={onToday}>Hoy</button><button className="icon-button" onClick={onNext} aria-label="Semana siguiente"><Icon name="chevronRight" size={18} /></button><strong>{formatWeekRange(weekStart)}</strong></div><div className="agenda-filters"><label>Empleado<select value={employeeId} onChange={(event) => onEmployeeChange(event.target.value)}><option value="all">Todos</option>{employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}</select></label><label>Estado<select value={status} onChange={(event) => onStatusChange(event.target.value)}><option value="all">Todos</option><option value="PENDIENTE">Pendientes</option><option value="CONFIRMADA">Confirmadas</option><option value="COMPLETADA">Completadas</option><option value="CANCELADA">Canceladas</option></select></label></div></div>
+}

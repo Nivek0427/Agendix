@@ -15,6 +15,8 @@ const icons = {
   eyeOff: '<path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A10.8 10.8 0 0112 5c6.5 0 10 7 10 7a18 18 0 01-3.2 3.8M6.2 6.2C3.5 8.1 2 12 2 12s3.5 7 10 7a10.8 10.8 0 004-.8"/>',
   arrowRight: '<path d="M5 12h14m-5-5 5 5-5 5"/>',
   chevron: '<path d="M9 18l6-6-6-6"/>',
+  chevronLeft: '<path d="M15 18l-6-6 6-6"/>',
+  chevronRight: '<path d="M9 18l6-6-6-6"/>',
 }
 
 export function Icon({ name, className = '', size, ...props }) {
@@ -30,3 +32,5 @@ export function Icon({ name, className = '', size, ...props }) {
     />
   )
 }
+
+export default Icon

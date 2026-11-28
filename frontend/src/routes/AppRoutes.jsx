@@ -3,6 +3,8 @@ import { ProtectedRoute } from '../components/auth/ProtectedRoute'
 import { AppLayout } from '../layout/AppLayout'
 import { Login } from '../pages/Login'
 import { RoutePlaceholder } from '../pages/RoutePlaceholder'
+import Dashboard from '../pages/Dashboard'
+import Agenda from '../pages/Agenda'
 
 const pages = {
   dashboard: {
@@ -53,8 +55,8 @@ export function AppRoutes() {
       <Route path="/login" element={<Login />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<Page page="dashboard" />} />
-          <Route path="/agenda" element={<Page page="agenda" />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/agenda" element={<Agenda />} />
           <Route path="/citas/nueva" element={<Page page="newAppointment" />} />
           <Route path="/citas/:id" element={<Page page="appointmentDetail" />} />
           <Route path="/citas/:id/reprogramar" element={<Page page="reschedule" />} />
