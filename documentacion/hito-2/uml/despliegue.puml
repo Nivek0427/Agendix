@@ -1,0 +1,80 @@
+@startuml
+title Agendix - Diagrama UML de despliegue
+
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam nodeBackgroundColor #EAF2FA
+skinparam nodeBorderColor #2B6CB0
+skinparam artifactBackgroundColor #FFFFFF
+skinparam artifactBorderColor #4A5568
+
+actor "Administrador" as Admin
+actor "Empleado autorizado" as Employee
+
+node "Dispositivo del usuario" as Device {
+    artifact "Navegador web" as Browser
+}
+
+cloud "Internet" as Internet
+
+node "Servidor VPS" as VPS {
+
+    node "Sistema operativo Linux" as Linux {
+
+        node "Motor Docker" as Docker {
+
+            node "Contenedor Proxy" as Proxy {
+                artifact "Nginx" as Nginx
+                artifact "Certificado TLS" as TLS
+            }
+
+            node "Red interna Docker" as Network {
+
+                node "Contenedor Frontend" as Front {
+                    artifact "Servidor web" as Web
+                    artifact "React SPA / dist" as React
+                }
+
+                node "Contenedor Backend" as Back {
+                    node "Java 21 - JVM" {
+                        artifact "agendix-backend.jar" as API
+                    }
+                }
+
+                node "Contenedor Base de Datos" as Data {
+                    database "MySQL 8\nagendix_db" as MySQL
+                }
+            }
+
+            storage "Volumen persistente\nmysql_data" as Volume
+        }
+    }
+}
+
+Admin --> Browser : Utiliza
+Employee --> Browser : Utiliza
+
+Browser --> Internet : HTTPS
+Internet --> Nginx : TCP 443
+
+Nginx --> Web : HTTP interno\nArchivos frontend
+Nginx --> API : HTTP interno\n/api/v1
+Web ..> React : Sirve archivos estáticos
+
+API --> MySQL : JDBC / SQL\nTCP 3306 interno
+MySQL -- Volume : Persistencia de datos
+
+TLS ..> Nginx : Configuración SSL/TLS
+
+note right of MySQL
+    Sin puerto publicado
+    hacia Internet
+end note
+
+note bottom of Volume
+    Respaldos periódicos
+    propuestos
+end note
+
+@enduml

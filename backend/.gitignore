@@ -1,0 +1,17 @@
+target/
+*.log
+
+.env
+.env.*
+!.env.example
+application-local.properties
+application-*.local.properties
+
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+hs_err_pid*
+replay_pid*

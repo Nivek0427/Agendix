@@ -1,0 +1,184 @@
+classDiagram
+    direction TB
+
+    class Negocio {
+        -Long id
+        -String nombre
+        -String telefono
+        -String direccion
+        -Boolean activo
+        -LocalDateTime createdAt
+        -LocalDateTime updatedAt
+        +activar() void
+        +desactivar() void
+    }
+
+    class Rol {
+        -Long id
+        -String nombre
+    }
+
+    class Usuario {
+        -Long id
+        -String nombre
+        -String email
+        -String passwordHash
+        -Boolean activo
+        -LocalDateTime createdAt
+        -LocalDateTime updatedAt
+        +estaActivo() boolean
+        +tieneRol(String rol) boolean
+    }
+
+    class Cliente {
+        -Long id
+        -String nombre
+        -String telefono
+        -String email
+        -LocalDateTime createdAt
+        -LocalDateTime updatedAt
+        +actualizarContacto(String telefono, String email) void
+    }
+
+    class Servicio {
+        -Long id
+        -String nombre
+        -String descripcion
+        -Integer duracionMinutos
+        -BigDecimal precio
+        -Boolean activo
+        -LocalDateTime createdAt
+        -LocalDateTime updatedAt
+        +activar() void
+        +desactivar() void
+        +actualizarPrecio(BigDecimal precio) void
+        +actualizarDuracion(Integer minutos) void
+    }
+
+    class Empleado {
+        -Long id
+        -String nombre
+        -String telefono
+        -Boolean activo
+        -LocalDateTime createdAt
+        -LocalDateTime updatedAt
+        +activar() void
+        +desactivar() void
+        +realizaServicio(Long servicioId) boolean
+    }
+
+    class EmpleadoServicio {
+        -Long empleadoId
+        -Long servicioId
+    }
+
+    class HorarioNegocio {
+        -Long id
+        -Integer diaSemana
+        -LocalTime horaInicio
+        -LocalTime horaFin
+        +contieneIntervalo(LocalTime inicio, LocalTime fin) boolean
+    }
+
+    class HorarioEmpleado {
+        -Long id
+        -Integer diaSemana
+        -LocalTime horaInicio
+        -LocalTime horaFin
+        +contieneIntervalo(LocalTime inicio, LocalTime fin) boolean
+    }
+
+    class DescansoEmpleado {
+        -Long id
+        -LocalTime horaInicio
+        -LocalTime horaFin
+        +seSuperpone(LocalTime inicio, LocalTime fin) boolean
+    }
+
+    class BloqueoDisponibilidad {
+        -Long id
+        -LocalDateTime inicio
+        -LocalDateTime fin
+        -String motivo
+        -LocalDateTime createdAt
+        +seSuperpone(LocalDateTime inicio, LocalDateTime fin) boolean
+    }
+
+    class Cita {
+        -Long id
+        -LocalDateTime inicio
+        -LocalDateTime fin
+        -EstadoCita estado
+        -String observaciones
+        -BigDecimal precioServicio
+        -Integer duracionMinutos
+        -LocalDateTime createdAt
+        -LocalDateTime updatedAt
+        +confirmar() void
+        +cancelar(LocalDateTime ahora) void
+        +completar() void
+        +reprogramar(LocalDateTime nuevoInicio) void
+        +puedeCancelar(LocalDateTime ahora) boolean
+        +seSuperpone(LocalDateTime inicio, LocalDateTime fin) boolean
+    }
+
+    class HistorialCita {
+        -Long id
+        -TipoEventoCita tipoEvento
+        -EstadoCita estadoAnterior
+        -EstadoCita estadoNuevo
+        -LocalDateTime inicioAnterior
+        -LocalDateTime finAnterior
+        -LocalDateTime inicioNuevo
+        -LocalDateTime finNuevo
+        -String motivo
+        -LocalDateTime createdAt
+    }
+
+    class EstadoCita {
+        <<enumeration>>
+        PENDIENTE
+        CONFIRMADA
+        CANCELADA
+        COMPLETADA
+    }
+
+    class TipoEventoCita {
+        <<enumeration>>
+        CREACION
+        REPROGRAMACION
+        CANCELACION
+        CONFIRMACION
+        FINALIZACION
+    }
+
+    Negocio "1" -- "0..*" Usuario : tiene
+    Negocio "1" -- "0..*" Cliente : registra
+    Negocio "1" -- "0..*" Empleado : tiene
+    Negocio "1" -- "0..*" Servicio : ofrece
+    Negocio "1" -- "0..*" HorarioNegocio : configura
+    Negocio "1" -- "0..*" Cita : administra
+
+    Rol "1" -- "0..*" Usuario : asignado a
+    Usuario "0..1" -- "0..1" Empleado : vinculado a
+
+    Empleado "1" -- "0..*" EmpleadoServicio : asignaciones
+    Servicio "1" -- "0..*" EmpleadoServicio : asignaciones
+
+    Empleado "1" -- "0..*" HorarioEmpleado : cumple
+    HorarioEmpleado "1" -- "0..*" DescansoEmpleado : contiene
+
+    Empleado "1" -- "0..*" BloqueoDisponibilidad : presenta
+    Usuario "1" -- "0..*" BloqueoDisponibilidad : registra
+
+    Cliente "1" -- "0..*" Cita : solicita
+    Empleado "1" -- "0..*" Cita : atiende
+    Servicio "1" -- "0..*" Cita : corresponde
+    Usuario "1" -- "0..*" Cita : registra
+
+    Cita "1" -- "0..*" HistorialCita : conserva
+    Usuario "1" -- "0..*" HistorialCita : genera
+
+    Cita ..> EstadoCita
+    HistorialCita ..> EstadoCita
+    HistorialCita ..> TipoEventoCita

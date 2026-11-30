@@ -1,0 +1,113 @@
+flowchart TB
+    SPA["Aplicación Web React"]:::external
+
+    subgraph API["API REST Spring Boot - Monolito modular"]
+
+        subgraph SECURITY["Seguridad y control de acceso"]
+            SEC["SecurityFilterChain"]
+            JWT["JwtAuthenticationFilter"]
+            TENANT["Contexto del negocio"]
+            SEC --> JWT
+            JWT --> TENANT
+        end
+
+        subgraph CTRL["Capa de controladores REST"]
+            AC["AuthController"]
+            DC["DashboardController"]
+            CC["CitaController"]
+            CLC["ClienteController"]
+            SC["ServicioController"]
+            EC["EmpleadoController"]
+            HC["HorarioController"]
+        end
+
+        subgraph SERV["Capa de servicios de negocio"]
+            AS["AuthService"]
+            DS["DashboardService"]
+            CS["CitaService"]
+            CL["ClienteService"]
+            SS["ServicioService"]
+            ES["EmpleadoService"]
+            HS["HorarioService"]
+            DISP["DisponibilidadService"]
+            REC["RecomendacionService"]
+        end
+
+        subgraph REPO["Capa de persistencia - Spring Data JPA"]
+            UR["UsuarioRepository"]
+            CR["CitaRepository"]
+            CLR["ClienteRepository"]
+            SR["ServicioRepository"]
+            ER["EmpleadoRepository"]
+            HR["Repositorios de horarios y disponibilidad"]
+            HIST["HistorialCitaRepository"]
+        end
+
+        ERR["GlobalExceptionHandler<br/>RestControllerAdvice"]:::security
+    end
+
+    DB[("MySQL 8")]:::database
+
+    SPA -->|"HTTPS / REST / JSON"| SEC
+
+    SEC -->|"Login público"| AC
+    TENANT --> DC
+    TENANT --> CC
+    TENANT --> CLC
+    TENANT --> SC
+    TENANT --> EC
+    TENANT --> HC
+
+    AC --> AS
+    DC --> DS
+    CC --> CS
+    CC --> REC
+    CLC --> CL
+    SC --> SS
+    EC --> ES
+    HC --> HS
+
+    CS --> DISP
+    REC --> DISP
+    HS --> DISP
+
+    AS --> UR
+    DS --> CR
+    DS --> ER
+    CS --> CR
+    CS --> HIST
+    CS --> CLR
+    CS --> SR
+    CS --> ER
+
+    CL --> CLR
+    CL --> CR
+    SS --> SR
+    ES --> ER
+    ES --> SR
+    HS --> HR
+    HS --> CR
+    HS --> ER
+
+    DISP --> HR
+    DISP --> CR
+    DISP --> ER
+    DISP --> SR
+
+    CTRL -.->|"Excepciones"| ERR
+    SERV -.->|"Errores de negocio"| ERR
+
+    REPO -->|"JPA / JDBC / SQL"| DB
+
+    classDef external fill:#718096,color:#fff,stroke:#4A5568
+    classDef security fill:#9B2C2C,color:#fff,stroke:#742A2A
+    classDef database fill:#276749,color:#fff,stroke:#22543D
+
+    classDef controller fill:#2B6CB0,color:#fff,stroke:#1A365D
+    classDef service fill:#4C51BF,color:#fff,stroke:#3730A3
+    classDef repository fill:#276749,color:#fff,stroke:#22543D
+
+    class AC,DC,CC,CLC,SC,EC,HC controller
+    class AS,DS,CS,CL,SS,ES,HS,DISP,REC service
+    class UR,CR,CLR,SR,ER,HR,HIST repository
+    class SEC,JWT,TENANT security

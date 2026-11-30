@@ -1,0 +1,2 @@
+INSERT INTO roles (nombre)
+VALUES ('ADMINISTRADOR'), ('EMPLEADO');

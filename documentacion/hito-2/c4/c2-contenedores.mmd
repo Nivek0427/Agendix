@@ -1,0 +1,21 @@
+flowchart TB
+    Admin(["Administrador<br/>[Persona]"]):::person
+    Empleado(["Empleado autorizado<br/>[Persona]"]):::person
+
+    subgraph Agendix["Sistema Agendix"]
+        SPA["Aplicación Web SPA<br/>[Contenedor: React, JavaScript y Vite]<br/>Interfaces administrativas y agenda"]:::container
+
+        API["API REST<br/>[Contenedor: Java 21 y Spring Boot]<br/>Seguridad, reglas de negocio y transacciones"]:::container
+
+        DB[("Base de datos relacional<br/>[Contenedor: MySQL 8]<br/>Almacenamiento persistente del negocio")]:::database
+    end
+
+    Admin -->|"Utiliza mediante navegador web"| SPA
+    Empleado -->|"Utiliza mediante navegador web"| SPA
+
+    SPA -->|"HTTPS / REST / JSON"| API
+    API -->|"SQL mediante Spring Data JPA, Hibernate y JDBC"| DB
+
+    classDef person fill:#1A365D,color:#fff,stroke:#1A365D
+    classDef container fill:#2B6CB0,color:#fff,stroke:#1A365D
+    classDef database fill:#276749,color:#fff,stroke:#22543D

@@ -1,0 +1,95 @@
+sequenceDiagram
+    autonumber
+
+    actor U as Personal autorizado
+    participant F as Frontend React
+    participant S as Spring Security
+    participant C as CitaController
+    participant N as CitaService
+    participant D as DisponibilidadService
+    participant E as EmpleadoRepository
+    participant R as CitaRepository
+    participant H as HistorialCitaRepository
+    participant DB as MySQL 8
+
+    U->>F: Selecciona cliente, servicio, empleado y horario
+
+    opt Consulta previa de disponibilidad
+        F->>S: GET /api/v1/citas/disponibilidad
+        S->>C: Solicitud autorizada
+        C->>D: Consultar disponibilidad
+        D->>DB: Consultas mediante repositorios JPA
+        DB-->>D: Horarios, descansos, bloqueos y citas
+        D-->>C: Horarios disponibles
+        C-->>F: 200 OK
+    end
+
+    U->>F: Confirma registro de cita
+    F->>S: POST /api/v1/citas + JWT
+
+    alt JWT ausente o inválido
+        S-->>F: 401 Unauthorized
+
+    else Usuario sin permisos
+        S-->>F: 403 Forbidden
+
+    else Usuario autenticado y autorizado
+        S->>C: Solicitud y contexto del negocio
+
+        alt DTO inválido
+            C-->>F: 400 Bad Request
+
+        else Datos sintácticamente válidos
+            C->>N: registrarCita(dto, usuario)
+            Note over N,DB: Inicio de transacción
+
+            N->>E: Buscar y bloquear empleado del negocio
+            E->>DB: SELECT ... FOR UPDATE
+            DB-->>E: Resultado
+            E-->>N: Empleado encontrado o ausente
+
+            alt Recurso inexistente o de otro negocio
+                Note over N,DB: Rollback
+                N-->>C: Recurso no encontrado
+                C-->>F: 404 Not Found
+
+            else Empleado autorizado
+                N->>D: Revalidar cliente, servicio y disponibilidad
+                D->>R: Consultar citas incompatibles
+                R->>DB: Consultar intervalos ocupados
+                DB-->>R: Citas encontradas
+                R-->>D: Resultado
+                D->>DB: Consultar horarios y bloqueos via JPA
+                DB-->>D: Configuración vigente
+                D-->>N: Resultado de validaciones
+
+                alt Reglas de negocio incumplidas
+                    Note over N,DB: Rollback
+                    N-->>C: Operación no procesable
+                    C-->>F: 422 Unprocessable Entity
+
+                else Horario ocupado
+                    Note over N,DB: Rollback
+                    N-->>C: Conflicto de disponibilidad
+                    C-->>F: 409 Conflict
+
+                else Horario disponible
+                    N->>R: Guardar cita PENDIENTE
+                    R->>DB: INSERT cita
+                    DB-->>R: Cita persistida
+                    R-->>N: Cita registrada
+
+                    N->>H: Registrar evento CREACION
+                    H->>DB: INSERT historial_citas
+                    DB-->>H: Evento persistido
+                    H-->>N: Historial registrado
+
+                    Note over N,DB: Commit y liberación del bloqueo
+
+                    N-->>C: CitaResponseDTO
+                    C-->>F: 201 Created
+                    F->>U: Muestra confirmación y actualiza agenda
+                end
+            end
+        end
+    end
